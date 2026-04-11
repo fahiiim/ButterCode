@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "buttercode"
+version = "0.1.0"
+description = "ButterCode AI-powered coding assistant backend"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "ButterCode" }
+]
+dependencies = [
+  "fastapi>=0.110.0",
+  "uvicorn[standard]>=0.27.0",
+  "httpx>=0.27.0",
+  "pydantic>=2.0.0",
+  "python-dotenv",
+  "click",
+  "rich",
+  "langchain>=0.2.0",
+  "langchain-community",
+  "sse-starlette",
+  "groq",
+  "together",
+  "psutil",
+]
+
+[project.scripts]
+buttercode = "buttercode.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["buttercode*"]
