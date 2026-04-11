@@ -62,10 +62,17 @@ def _build_provider(provider_name: str, cfg: dict[str, Any]) -> LLMProvider:
 
 def get_provider(config_override: dict[str, Any] | None = None, allow_fallback: bool = True) -> LLMProvider:
     cfg = _merged_config(config_override)
+    primary_provider = str(cfg.get("provider", "zai")).lower()
 
     last_error: ButterCodeError | None = None
     for provider_name in _provider_order(cfg, allow_fallback=allow_fallback):
-        if provider_name in REQUIRES_API_KEY and not str(cfg.get("api_key", "")).strip():
+        provider_cfg = cfg.copy()
+        provider_cfg["provider"] = provider_name
+
+        if provider_name != primary_provider:
+            provider_cfg["model"] = PROVIDER_DEFAULT_MODELS.get(provider_name, "")
+
+        if provider_name in REQUIRES_API_KEY and not str(provider_cfg.get("api_key", "")).strip():
             last_error = ButterCodeError(
                 code="API_KEY_INVALID",
                 message=f"Provider '{provider_name}' requires an API key.",
@@ -74,13 +81,13 @@ def get_provider(config_override: dict[str, Any] | None = None, allow_fallback: 
             )
             continue
 
-        cache_key = _provider_cache_key(provider_name, cfg)
+        cache_key = _provider_cache_key(provider_name, provider_cfg)
         cached = _PROVIDER_CACHE.get(cache_key)
         if cached is not None:
             return cached
 
         try:
-            provider = _build_provider(provider_name, cfg)
+            provider = _build_provider(provider_name, provider_cfg)
             _PROVIDER_CACHE[cache_key] = provider
             return provider
         except ButterCodeError as exc:

@@ -76,7 +76,11 @@ def _validate_provider(provider: str | None) -> str:
 
 def _normalize_model(provider: str, model: str | None) -> str:
     if model and str(model).strip():
-        return str(model).strip()
+        candidate = str(model).strip()
+        # Common interactive typo: entering yes/y at model prompt.
+        if candidate.lower() in {"y", "yes"}:
+            return PROVIDER_DEFAULT_MODELS.get(provider, DEFAULT_CONFIG["model"])
+        return candidate
     return PROVIDER_DEFAULT_MODELS.get(provider, DEFAULT_CONFIG["model"])
 
 
@@ -157,6 +161,13 @@ def save_config(updates: dict[str, Any]) -> dict[str, Any]:
     current = _read_config_file()
     merged = current.copy()
     merged.update(updates or {})
+
+    # If provider changes and no explicit model is supplied, use provider default model.
+    if updates and "provider" in updates and "model" not in updates:
+        previous_provider = _validate_provider(str(current.get("provider", "")))
+        new_provider = _validate_provider(str(updates.get("provider", "")))
+        if new_provider != previous_provider:
+            merged["model"] = PROVIDER_DEFAULT_MODELS.get(new_provider, DEFAULT_CONFIG["model"])
 
     normalized = _normalize_config(merged)
     _write_config_file(normalized)

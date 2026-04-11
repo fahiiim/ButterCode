@@ -26,6 +26,12 @@ class ButterCodeError(Exception):
     def __post_init__(self) -> None:
         if self.code not in ERROR_CODES:
             self.code = "UNKNOWN"
+        super().__init__(self.message)
+
+    def __str__(self) -> str:
+        if self.message:
+            return f"{self.code}: {self.message}"
+        return self.code
 
     def to_dict(self) -> dict[str, object]:
         return {

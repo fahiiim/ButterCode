@@ -1,0 +1,36 @@
+Metadata-Version: 2.4
+Name: buttercode
+Version: 0.1.0
+Summary: ButterCode AI-powered coding assistant backend
+Author: ButterCode
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.110.0
+Requires-Dist: uvicorn[standard]>=0.27.0
+Requires-Dist: httpx>=0.27.0
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: python-dotenv
+Requires-Dist: click
+Requires-Dist: rich
+Requires-Dist: langchain>=0.2.0
+Requires-Dist: langchain-community
+Requires-Dist: sse-starlette
+Requires-Dist: groq
+Requires-Dist: together
+Requires-Dist: psutil
+Dynamic: requires-python
+
+# ButterCode Backend
+
+AI-powered coding assistant backend built with FastAPI and prompt engineering.
+
+## Quick Start
+
+1. Install dependencies:
+   - `pip install -r requirements.txt`
+2. Configure provider:
+   - `buttercode config`
+3. Start server:
+   - `buttercode start`
+
+Server runs by default at `http://127.0.0.1:8765`.

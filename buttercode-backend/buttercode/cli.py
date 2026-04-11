@@ -3,7 +3,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import signal
 import time
 from pathlib import Path
 
@@ -22,6 +21,7 @@ from buttercode.config import (
     get_config,
     save_config,
 )
+from buttercode.errors import ButterCodeError
 from buttercode.models.router import reset_provider_cache, test_provider_connection
 
 console = Console()
@@ -51,12 +51,24 @@ def _is_running(pid: int) -> bool:
     return psutil.pid_exists(pid)
 
 
+def _normalize_interactive_model_input(raw_model: str, default_model: str) -> tuple[str, bool]:
+    candidate = (raw_model or "").strip()
+    if not candidate:
+        return default_model, True
+    if candidate.lower() in {"y", "yes"}:
+        return default_model, True
+    return candidate, False
+
+
 def _test_config_now(override: dict[str, object] | None = None) -> tuple[bool, str]:
     try:
         result = asyncio.run(test_provider_connection(config_override=override))
         return True, f"OK ({result.get('provider')}/{result.get('model')})"
+    except ButterCodeError as exc:
+        return False, f"{exc.code}: {exc.message} | Suggestion: {exc.suggestion}"
     except Exception as exc:
-        return False, str(exc)
+        details = str(exc).strip()
+        return False, details or exc.__class__.__name__
 
 
 @click.group(help="ButterCode backend CLI")
@@ -133,7 +145,10 @@ def config_group(ctx: click.Context) -> None:
     provider = provider.lower()
 
     model_default = PROVIDER_DEFAULT_MODELS.get(provider, str(cfg.get("model", "")))
-    model = click.prompt("Model", default=model_default)
+    model_input = click.prompt("Model", default=model_default)
+    model, corrected = _normalize_interactive_model_input(model_input, model_default)
+    if corrected and model_input.strip().lower() in {"y", "yes"}:
+        console.print(f"Interpreted model input '{model_input}' as confirmation; using default model: {model_default}")
 
     api_key = ""
     if provider != "ollama":
@@ -175,7 +190,10 @@ def config_set_command(
 ) -> None:
     updates: dict[str, object] = {}
     if provider is not None:
-        updates["provider"] = provider.lower()
+        normalized_provider = provider.lower()
+        updates["provider"] = normalized_provider
+        if model is None:
+            updates["model"] = PROVIDER_DEFAULT_MODELS.get(normalized_provider, "")
     if model is not None:
         updates["model"] = model
     if api_key is not None:

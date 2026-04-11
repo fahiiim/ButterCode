@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter
-from sse_starlette import EventSourceResponse
+from sse_starlette.sse import EventSourceResponse
 
 from buttercode.modes.ask import ask_stream
 from buttercode.schemas import AskRequest
