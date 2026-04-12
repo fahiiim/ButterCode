@@ -13,10 +13,28 @@
   ],
   "main": "./extension.js",
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "buttercodeSidebar",
+          "title": "ButterCode",
+          "icon": "media/buttercode.svg"
+        }
+      ]
+    },
+    "views": {
+      "buttercodeSidebar": [
+        {
+          "type": "webview",
+          "id": "buttercode.sidebarView",
+          "name": "Assistant"
+        }
+      ]
+    },
     "commands": [
       {
         "command": "buttercode.openAssistant",
-        "title": "ButterCode: Open Assistant"
+        "title": "ButterCode: Focus Sidebar"
       },
       {
         "command": "buttercode.checkBackend",
@@ -27,6 +45,20 @@
         "title": "ButterCode: Start Backend"
       }
     ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "buttercode.checkBackend",
+          "when": "view == buttercode.sidebarView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "buttercode.startBackend",
+          "when": "view == buttercode.sidebarView",
+          "group": "navigation@2"
+        }
+      ]
+    },
     "configuration": {
       "title": "ButterCode",
       "properties": {

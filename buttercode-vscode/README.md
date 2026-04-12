@@ -4,7 +4,7 @@ This folder contains a lightweight VS Code extension that provides a simple chat
 
 ## Features
 
-- Open a ButterCode assistant panel from the command palette.
+- Open ButterCode from the Activity Bar as a dedicated sidebar view.
 - Ask questions using the active file context and selected text.
 - Stream backend responses from `/api/v1/ask`.
 - Check backend health (`/health`) from inside the panel.
@@ -21,8 +21,8 @@ This folder contains a lightweight VS Code extension that provides a simple chat
 1. Open this folder in VS Code:
    - `buttercode-vscode`
 2. Press `F5` to start an Extension Development Host.
-3. In the new VS Code window, run command:
-   - `ButterCode: Open Assistant`
+3. In the new VS Code window, click the **ButterCode** icon in the Activity Bar.
+4. Use the **Assistant** sidebar view to ask prompts.
 
 ## Configuration
 
@@ -33,6 +33,6 @@ This folder contains a lightweight VS Code extension that provides a simple chat
 
 ## Commands
 
-- `ButterCode: Open Assistant`
+- `ButterCode: Focus Sidebar`
 - `ButterCode: Check Backend`
 - `ButterCode: Start Backend`
