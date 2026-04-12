@@ -1,0 +1,49 @@
+{
+  "name": "buttercode-vscode",
+  "displayName": "ButterCode Assistant",
+  "description": "Simple VS Code interface for ButterCode backend",
+  "version": "0.1.0",
+  "publisher": "buttercode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "buttercode.openAssistant",
+        "title": "ButterCode: Open Assistant"
+      },
+      {
+        "command": "buttercode.checkBackend",
+        "title": "ButterCode: Check Backend"
+      },
+      {
+        "command": "buttercode.startBackend",
+        "title": "ButterCode: Start Backend"
+      }
+    ],
+    "configuration": {
+      "title": "ButterCode",
+      "properties": {
+        "buttercode.backendUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8765",
+          "description": "Base URL for the ButterCode backend."
+        },
+        "buttercode.sendFullFileContent": {
+          "type": "boolean",
+          "default": false,
+          "description": "When enabled, ask requests include the full active file text."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check extension.js"
+  }
+}
