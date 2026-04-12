@@ -36,7 +36,7 @@ async def ask_stream(request: AskRequest) -> AsyncGenerator[str, None]:
 
     try:
         provider = get_provider()
-        stream = await provider.stream_chat(
+        stream = provider.stream_chat(
             messages=messages,
             temperature=float(config.get("temperature", 0.7)),
             max_tokens=int(config.get("max_tokens", 2048)),
